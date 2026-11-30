@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나만의 업무 프롬프트 생성기</title>
+<style>
+  :root{--navy:#1E2761;--coral:#F96167;--ice:#EEF3FC;--dark:#2B3355;--gray:#6B728A;}
+  *{box-sizing:border-box;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;}
+  body{margin:0;background:var(--ice);color:var(--dark);}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px;}
+  h1{color:var(--navy);font-size:26px;margin:8px 0 4px;}
+  .warn{background:#FDEDEE;color:var(--coral);font-weight:bold;font-size:14px;
+        padding:10px 14px;border-radius:10px;margin:10px 0 22px;}
+  label{display:block;font-weight:bold;color:var(--navy);font-size:15px;margin:16px 0 6px;}
+  label .req{color:var(--coral);}
+  input,textarea{width:100%;padding:11px 12px;border:1.5px solid #C9D3EA;border-radius:10px;
+        font-size:15px;background:#fff;}
+  textarea{min-height:76px;resize:vertical;}
+  input:focus,textarea:focus{outline:none;border-color:var(--navy);}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 10px;}
+  button{border:none;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:bold;cursor:pointer;}
+  .main{background:var(--navy);color:#fff;flex:1 1 100%;font-size:18px;padding:16px;}
+  .sub{background:#fff;color:var(--navy);border:2px solid var(--navy);}
+  .coral{background:var(--coral);color:#fff;}
+  .alert{color:var(--coral);font-weight:bold;margin:8px 0;display:none;}
+  #result{white-space:pre-wrap;background:#fff;border:2px solid var(--navy);border-radius:12px;
+        padding:18px;font-size:15px;line-height:1.7;display:none;margin-top:14px;}
+  .copied{background:#2E9E6B !important;}
+  footer{color:var(--gray);font-size:12px;margin-top:30px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>나만의 업무 프롬프트 생성기</h1>
+  <div class="warn">⚠ 개인정보·회사 기밀은 입력하지 마세요 (실명·계약 수치 등은 가명·샘플로)</div>
+
+  <label>① 해야 할 업무 <span class="req">*필수</span></label>
+  <input id="f1" placeholder="예: 주간 업무 보고서 초안 작성">
+  <label>② 업무 목적 <span class="req">*필수</span></label>
+  <input id="f2" placeholder="예: 팀장에게 이번 주 진행 상황 공유">
+  <label>③ 결과물을 읽을 사람</label>
+  <input id="f3" placeholder="예: 세부 과정보다 결과와 계획을 중시하는 팀장">
+  <label>④ 참고자료 (붙여넣기)</label>
+  <textarea id="f4" placeholder="근거로 삼을 메모·데이터를 붙여넣으세요"></textarea>
+  <label>⑤ 반드시 포함할 내용</label>
+  <input id="f5" placeholder="예: 다음 주 계획, 협조 요청 사항">
+  <label>⑥ 분량과 말투</label>
+  <input id="f6" placeholder="예: 10줄 이내, 간결한 보고체">
+  <label>⑦ 원하는 출력 형식</label>
+  <input id="f7" placeholder="예: 완료/진행 중/다음 주 계획 3개 섹션의 개조식">
+  <label>⑧ 금지하거나 추정하면 안 되는 내용</label>
+  <input id="f8" placeholder="예: 확정되지 않은 일정 언급 금지">
+  <label>⑨ 결과 검토 기준</label>
+  <input id="f9" placeholder="예: 자료에 없는 내용이 없는가, 숫자가 정확한가">
+
+  <div class="alert" id="alert">‼ 필수 항목(①업무, ②목적)을 채워 주세요</div>
+  <div class="btns">
+    <button class="main" onclick="build()">📋 업무지시서 만들기</button>
+    <button class="sub" onclick="example()">예시 넣기</button>
+    <button class="sub" onclick="reset0()">초기화</button>
+    <button class="coral" id="copyBtn" onclick="copy0()">결과 복사</button>
+  </div>
+  <div id="result"></div>
+  <footer>직장인을 위한 똑똑한 AI 업무 활용 · 2주차 실습 — 이 화면 자체가 여러분이 만든 도구입니다</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function v(id){return $(id).value.trim();}
+function build(){
+  $('alert').style.display='none';
+  if(!v('f1')||!v('f2')){$('alert').style.display='block';$('result').style.display='none';return;}
+  let p=[];
+  p.push(`다음 업무를 수행해 주세요: ${v('f1')}.`);
+  p.push(`목적: ${v('f2')}.`);
+  if(v('f3'))p.push(`결과물을 읽을 사람: ${v('f3')} — 이 독자에게 맞는 수준과 어조로 작성해 주세요.`);
+  if(v('f4'))p.push(`아래 자료만 근거로 사용해 주세요:\n"""\n${v('f4')}\n"""`);
+  if(v('f5'))p.push(`반드시 포함할 내용: ${v('f5')}.`);
+  if(v('f6'))p.push(`분량과 말투: ${v('f6')}.`);
+  if(v('f7'))p.push(`출력 형식: ${v('f7')}.`);
+  if(v('f8'))p.push(`금지사항: ${v('f8')}.`);
+  p.push(`제공된 자료에 없는 수치·담당자·일정은 만들지 말고, 확인되지 않은 내용은 [확인 필요]로 표시해 주세요.`);
+  if(v('f9'))p.push(`작성을 마친 뒤, 다음 기준으로 스스로 점검한 결과를 한 줄 덧붙여 주세요: ${v('f9')}.`);
+  $('result').textContent=p.join('\n\n');
+  $('result').style.display='block';
+  $('result').scrollIntoView({behavior:'smooth'});
+}
+function copy0(){
+  const t=$('result').textContent;
+  if(!t){$('alert').textContent='‼ 먼저 [업무지시서 만들기]를 눌러 주세요';$('alert').style.display='block';return;}
+  navigator.clipboard.writeText(t).then(()=>{
+    const b=$('copyBtn');b.textContent='✓ 복사됨';b.classList.add('copied');
+    setTimeout(()=>{b.textContent='결과 복사';b.classList.remove('copied');},2000);
+  });
+}
+function reset0(){for(let i=1;i<=9;i++)$('f'+i).value='';$('result').style.display='none';$('alert').style.display='none';}
+function example(){
+  $('f1').value='주간 업무 보고서 초안 작성';
+  $('f2').value='팀장에게 이번 주 진행 상황과 다음 주 계획 공유';
+  $('f3').value='세부 과정보다 결과·숫자·계획을 중시하는 팀장';
+  $('f4').value='- 화요일: 거래처 3곳에 신제품 소개 메일 발송 (회신 1곳)\n- 수요일: 월간 실적 데이터 정리 시작 (60% 완료)\n- 목요일: 고객 문의 2건 처리 (1건 전산팀 이관)\n- 금요일 예정: 실적 정리 마무리';
+  $('f5').value='다음 주 계획';
+  $('f6').value='10줄 이내, 간결한 보고체';
+  $('f7').value='완료 / 진행 중 / 다음 주 계획 — 3개 섹션의 개조식';
+  $('f8').value='메모에 없는 수치나 일정을 추정해서 쓰지 말 것';
+  $('f9').value='메모에 없는 내용이 들어갔는지, 숫자가 정확한지';
+}
+</script>
+</body>
+</html>
