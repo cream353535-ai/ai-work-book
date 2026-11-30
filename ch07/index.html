@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>오늘 저녁 뭐 먹지?</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --primary-color: #ff6b6b;
+      --primary-hover: #ee5253;
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --text-main: #2d3436;
+      --text-sub: #636e72;
+      --border-radius: 18px;
+      --shadow: 0 10px 20px rgba(0,0,0,0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding-bottom: 40px;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px 0 15px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 이미지 업로드 스타일 */
+    .upload-box {
+      border: 2px dashed #dfe6e9;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      background-color: #fafafa;
+      transition: all 0.2s;
+    }
+
+    .upload-box:active {
+      background-color: #f1f2f6;
+    }
+
+    .upload-box i {
+      font-size: 2rem;
+      color: var(--primary-color);
+      margin-bottom: 6px;
+    }
+
+    .upload-box p {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .preview-container {
+      position: relative;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .preview-container img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .btn-remove-img {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+    }
+
+    /* 입력 필드 */
+    .input-text {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #dfe6e9;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-top: 10px;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .input-text:focus {
+      border-color: var(--primary-color);
+    }
+
+    /* 옵션 버튼 그룹 */
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .opt-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #dfe6e9;
+      background: #fff;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .opt-btn.active {
+      background: var(--primary-color);
+      color: #fff;
+      border-color: var(--primary-color);
+    }
+
+    /* 토글 스위치 */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f2f6;
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
+
+    .toggle-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc;
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary-color);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    /* 메인 버튼 */
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+      transition: all 0.2s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* 로더 및 에러 메시지 */
+    .loader-container {
+      display: none;
+      text-align: center;
+      padding: 30px 0;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--primary-color);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .error-box {
+      display: none;
+      background: #ffe5e5;
+      color: #d63031;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+
+    /* 추천 메뉴 카드 */
+    .rec-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid #edf2f7;
+      transition: transform 0.2s;
+    }
+
+    .rec-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .rec-desc {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .btn-select {
+      width: 100%;
+      padding: 10px;
+      background: #f1f2f6;
+      border: none;
+      border-radius: 8px;
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-select:hover {
+      background: var(--primary-color);
+      color: #fff;
+    }
+
+    /* 상세 페이지 */
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 0.92rem;
+      border-bottom: 1px dashed #f1f2f6;
+    }
+
+    .recipe-step {
+      padding: 8px 0;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    /* 별점 영역 */
+    .star-rating {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      font-size: 2rem;
+      color: #dfe6e9;
+      margin: 15px 0;
+      cursor: pointer;
+    }
+
+    .star-rating .bi-star-fill.active {
+      color: #f1c40f;
+    }
+
+    /* 섹션 제어 */
+    .step-section {
+      display: none;
+    }
+
+    .step-section.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <h1><i class="bi bi-egg-fried" style="color: var(--primary-color);"></i> 오늘 저녁 뭐 먹지?</h1>
+    <p>냉장고 재료로 맞춤형 메뉴를 추천해 드립니다.</p>
+  </header>
+
+  <!-- 에러 메시지 상자 -->
+  <div id="errorBox" class="error-box"></div>
+
+  <!-- [1단계] 입력 & 조건 설정 섹션 -->
+  <div id="step1" class="step-section active">
+    <!-- 1. 재료 입력 -->
+    <div class="card">
+      <div class="card-title"><i class="bi bi-camera"></i> 냉장고 사진 / 재료 입력</div>
+      <div class="upload-box" onclick="document.getElementById('fileInput').click();">
+        <i class="bi bi-cloud-arrow-up"></i>
+        <p>사진 찍기 또는 냉장고 사진 선택</p>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" capture="environment" onchange="handleImageUpload(event)">
+      
+      <div id="previewContainer" class="preview-container">
+        <img id="imagePreview" src="" alt="냉장고 사진 미리보기">
+        <button class="btn-remove-img" onclick="removeImage()"><i class="bi bi-x"></i></button>
+      </div>
+
+      <input type="text" id="ingredientsText" class="input-text" placeholder="추가할 재료가 있다면 적어주세요 (예: 두부, 대파)">
+    </div>
+
+    <!-- 2. 조건 선택 -->
+    <div class="card">
+      <div class="card-title"><i class="bi bi-sliders"></i> 맞춤 조건 선택</div>
+      
+      <label class="toggle-label" style="display:block; margin-bottom: 6px;">조리 시간</label>
+      <div class="btn-group" id="durationGroup">
+        <button class="opt-btn" onclick="selectOption('durationGroup', this, '15분')">15분</button>
+        <button class="opt-btn active" onclick="selectOption('durationGroup', this, '30분')">30분</button>
+        <button class="opt-btn" onclick="selectOption('durationGroup', this, '1시간')">1시간</button>
+      </div>
+
+      <label class="toggle-label" style="display:block; margin-bottom: 6px;">인원</label>
+      <div class="btn-group" id="servingsGroup">
+        <button class="opt-btn active" onclick="selectOption('servingsGroup', this, '1인분')">1인분</button>
+        <button class="opt-btn" onclick="selectOption('servingsGroup', this, '2인분')">2인분</button>
+        <button class="opt-btn" onclick="selectOption('servingsGroup', this, '3~4인분')">3~4인분</button>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">🌶️ 매운맛 선호</span>
+        <label class="switch">
+          <input type="checkbox" id="isSpicy">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">🥗 다이어트 / 저칼로리</span>
+        <label class="switch">
+          <input type="checkbox" id="isDiet">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="requestRecommendation()">
+      <span>✨ 오늘 저녁 추천받기</span>
+    </button>
+  </div>
+
+  <!-- 로딩 스피너 -->
+  <div id="loader" class="loader-container">
+    <div class="spinner"></div>
+    <p style="font-weight: 600;">Gemini가 최고의 메뉴를 고민 중입니다...</p>
+    <p style="font-size:0.8rem; color:var(--text-sub); margin-top:4px;">잠시만 기다려 주세요!</p>
+  </div>
+
+  <!-- [2단계] 추천 결과 영역 -->
+  <div id="step2" class="step-section">
+    <div class="card">
+      <div class="card-title"><i class="bi bi-stars"></i> 추천 메뉴 3가지</div>
+      <div id="recommendationList"></div>
+    </div>
+  </div>
+
+  <!-- [3단계] 상세 레시피 & 별점 저장 영역 -->
+  <div id="step3" class="step-section">
+    <div class="card">
+      <h2 id="selectedMenuTitle" style="font-size:1.3rem; font-weight:800; margin-bottom:12px; color:var(--primary-color);"></h2>
+      
+      <div style="margin-bottom: 16px;">
+        <div class="card-title"><i class="bi bi-cart-check"></i> 장보기 목록 (없는 재료)</div>
+        <div id="shoppingList"></div>
+      </div>
+
+      <div>
+        <div class="card-title"><i class="bi bi-journal-text"></i> 간단 레시피</div>
+        <div id="recipeList"></div>
+      </div>
+    </div>
+
+    <!-- 평가 및 저장 -->
+    <div class="card" style="text-align: center;">
+      <div class="card-title" style="justify-content: center;"><i class="bi bi-hand-thumbs-up"></i> 추천에 만족하셨나요?</div>
+      <p style="font-size:0.85rem; color:var(--text-sub);">별점을 누르면 평가가 기록됩니다.</p>
+      
+      <div class="star-rating" id="starRating">
+        <i class="bi bi-star-fill" onclick="setRating(1)"></i>
+        <i class="bi bi-star-fill" onclick="setRating(2)"></i>
+        <i class="bi bi-star-fill" onclick="setRating(3)"></i>
+        <i class="bi bi-star-fill" onclick="setRating(4)"></i>
+        <i class="bi bi-star-fill" onclick="setRating(5)"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- [4단계] 저장 완료 화면 -->
+  <div id="step4" class="step-section" style="text-align: center;">
+    <div class="card" style="padding: 40px 20px;">
+      <i class="bi bi-check-circle-fill" style="font-size: 3.5rem; color: #2ed573;"></i>
+      <h2 style="font-size: 1.3rem; margin: 15px 0 8px;">기록되었습니다!</h2>
+      <p style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 24px;">오늘도 맛있는 저녁 식사 되세요 🍳</p>
+      <button class="btn-primary" onclick="resetApp()">처음으로 돌아가기</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // 상태 변수
+  let imageBase64 = null;
+  let imageMimeType = null;
+  let selectedDuration = '30분';
+  let selectedServings = '1인분';
+  let currentRecommendations = [];
+  let selectedMenuData = null;
+  let detectedIngredientsSummary = '';
+
+  // 에러 처리 함수
+  function showError(msg) {
+    const box = document.getElementById('errorBox');
+    box.innerText = msg;
+    box.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function clearError() {
+    const box = document.getElementById('errorBox');
+    box.innerText = '';
+    box.style.display = 'none';
+  }
+
+  // 옵션 선택 버튼 처리
+  function selectOption(groupId, element, value) {
+    const container = document.getElementById(groupId);
+    const btns = container.querySelectorAll('.opt-btn');
+    btns.forEach(btn => btn.classList.remove('active'));
+    element.classList.add('active');
+
+    if (groupId === 'durationGroup') selectedDuration = value;
+    if (groupId === 'servingsGroup') selectedServings = value;
+  }
+
+  // 이미지 업로드 및 Base64 변환
+  function handleImageUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    imageMimeType = file.type;
+    const reader = new FileReader();
+
+    reader.onload = function(evt) {
+      const dataUrl = evt.target.result;
+      imageBase64 = dataUrl.split(',')[1];
+      
+      document.getElementById('imagePreview').src = dataUrl;
+      document.getElementById('previewContainer').style.display = 'block';
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  function removeImage() {
+    imageBase64 = null;
+    imageMimeType = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('previewContainer').style.display = 'none';
+  }
+
+  // 메뉴 추천 요청
+  function requestRecommendation() {
+    clearError();
+
+    const ingredientsText = document.getElementById('ingredientsText').value.trim();
+    if (!imageBase64 && !ingredientsText) {
+      showError('냉장고 사진을 업로드하거나 재료를 글로 입력해주세요!');
+      return;
+    }
+
+    const payload = {
+      imageBase64: imageBase64,
+      imageMimeType: imageMimeType,
+      ingredientsText: ingredientsText,
+      duration: selectedDuration,
+      servings: selectedServings,
+      isSpicy: document.getElementById('isSpicy').checked,
+      isDiet: document.getElementById('isDiet').checked
+    };
+
+    // UI 전환: 로딩 상태
+    document.getElementById('step1').classList.remove('active');
+    document.getElementById('loader').style.display = 'block';
+
+    google.script.run
+      .withSuccessHandler(onRecommendationSuccess)
+      .withFailureHandler(onApiFailure)
+      .getMenuRecommendations(payload);
+  }
+
+  // API 호출 성공
+  function onRecommendationSuccess(response) {
+    document.getElementById('loader').style.display = 'none';
+    
+    if (!response || !response.recommendations || response.recommendations.length === 0) {
+      showError('메뉴 추천 결과를 불러오지 못했습니다. 다시 시도해 주세요.');
+      document.getElementById('step1').classList.add('active');
+      return;
+    }
+
+    currentRecommendations = response.recommendations;
+    detectedIngredientsSummary = response.detected_ingredients || '';
+
+    const listContainer = document.getElementById('recommendationList');
+    listContainer.innerHTML = '';
+
+    currentRecommendations.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'rec-card';
+      card.innerHTML = `
+        <div class="rec-title">${idx + 1}. ${item.name}</div>
+        <div class="rec-desc">${item.summary}</div>
+        <button class="btn-select" onclick="selectMenu(${idx})">이 메뉴 선택하기</button>
+      `;
+      listContainer.appendChild(card);
+    });
+
+    document.getElementById('step2').classList.add('active');
+  }
+
+  // 메뉴 선택 -> 상세 레시피 표시
+  function selectMenu(index) {
+    selectedMenuData = currentRecommendations[index];
+
+    document.getElementById('selectedMenuTitle').innerText = selectedMenuData.name;
+
+    // 장보기 목록
+    const shopContainer = document.getElementById('shoppingList');
+    shopContainer.innerHTML = '';
+    if (selectedMenuData.shopping_list && selectedMenuData.shopping_list.length > 0) {
+      selectedMenuData.shopping_list.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `<input type="checkbox"> <span>${item}</span>`;
+        shopContainer.appendChild(div);
+      });
+    } else {
+      shopContainer.innerHTML = '<p style="font-size:0.85rem; color:var(--text-sub);">추가 장보기 없이 바로 요리 가능합니다!</p>';
+    }
+
+    // 레시피
+    const recipeContainer = document.getElementById('recipeList');
+    recipeContainer.innerHTML = '';
+    if (selectedMenuData.recipe && selectedMenuData.recipe.length > 0) {
+      selectedMenuData.recipe.forEach(step => {
+        const div = document.createElement('div');
+        div.className = 'recipe-step';
+        div.innerText = step;
+        recipeContainer.appendChild(div);
+      });
+    }
+
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('step3').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // 별점 설정 및 구글 시트 저장
+  function setRating(rating) {
+    const stars = document.querySelectorAll('#starRating i');
+    stars.forEach((star, idx) => {
+      if (idx < rating) {
+        star.classList.add('active');
+      } else {
+        star.classList.remove('active');
+      }
+    });
+
+    // 구글 시트로 저장
+    const ingredientsText = document.getElementById('ingredientsText').value.trim();
+    let allIngredients = [];
+    if (detectedIngredientsSummary) allIngredients.push(`[사진 분석] ${detectedIngredientsSummary}`);
+    if (ingredientsText) allIngredients.push(`[입력] ${ingredientsText}`);
+
+    const logData = {
+      ingredients: allIngredients.join(' / '),
+      duration: selectedDuration,
+      servings: selectedServings,
+      isSpicy: document.getElementById('isSpicy').checked,
+      isDiet: document.getElementById('isDiet').checked,
+      selectedMenu: selectedMenuData ? selectedMenuData.name : '',
+      rating: rating
+    };
+
+    google.script.run
+      .withSuccessHandler(() => {
+        document.getElementById('step3').classList.remove('active');
+        document.getElementById('step4').classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+      .withFailureHandler(onApiFailure)
+      .saveLogToSheet(logData);
+  }
+
+  // 공통 에러 핸들러
+  function onApiFailure(error) {
+    document.getElementById('loader').style.display = 'none';
+    showError(error.message || '요청 처리 중 오류가 발생했습니다.');
+  }
+
+  // 처음으로 리셋
+  function resetApp() {
+    removeImage();
+    document.getElementById('ingredientsText').value = '';
+    document.getElementById('isSpicy').checked = false;
+    document.getElementById('isDiet').checked = false;
+    clearError();
+
+    // 별점 초기화
+    const stars = document.querySelectorAll('#starRating i');
+    stars.forEach(star => star.classList.remove('active'));
+
+    // 1단계로 이동
+    document.getElementById('step4').classList.remove('active');
+    document.getElementById('step1').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
